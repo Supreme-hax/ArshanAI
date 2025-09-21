@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"/>
+<title>Arshan as AI</title>
+<style>body{background:#0f172a;color:#fff;font-family:sans-serif}</style>
+</head>
+<body>
+<h2>🤖 Arshan as AI</h2>
+<div id="chat"></div>
+<input id="textIn" placeholder="Boss, কিছু বলুন..." style="width:70%"/>
+<button onclick="send()">Send</button>
+<script>
+const chat=document.getElementById("chat");
+function append(msg,who){chat.innerHTML+=`<div><b>${who}:</b> ${msg}</div>`;}
+document.addEventListener('deviceready', () => {
+    if (cordova.plugins && cordova.plugins.permissions) {
+        const permissions = cordova.plugins.permissions;
+        permissions.requestPermissions([
+            permissions.RECORD_AUDIO,
+            permissions.WRITE_EXTERNAL_STORAGE,
+            permissions.READ_EXTERNAL_STORAGE
+        ]);
+    }
+}, false);
+async function send(){
+ let v=document.getElementById("textIn").value;document.getElementById("textIn").value="";
+ append(v,"Boss");
+ let r=await fetch("http://127.0.0.1:5000/ask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:v})});
+ let j=await r.json(); append(j.text,"Arshan");
+ await fetch("http://127.0.0.1:5000/speak",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:j.text})});
+}
+</script>
+</body>
+</html>
